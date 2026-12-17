@@ -172,6 +172,7 @@ svg.ava { border-radius: 50%; overflow: hidden; }
 .zoom button.zoom-fit { width: auto; padding: 0 10px; font-size: 12.5px; }
 /* 全屏按钮：固定在窗口最右上角 */
 .fs-global { position: fixed; top: 12px; right: 16px; z-index: 55; box-shadow: 0 0 0 1px var(--line2) inset, 0 2px 8px rgba(0, 0, 0, .04); }
+.fs-global-2 { position: fixed; top: 12px; right: 90px; z-index: 55; box-shadow: 0 0 0 1px var(--line2) inset, 0 2px 8px rgba(0, 0, 0, .04); }
 .page-head { padding-right: 96px; }
 .thread-head { padding-right: 128px !important; }
 .app.with-rail .rail { padding-top: 56px; }.scene-svg .wm { font-size: 9.5px; fill: #c4c4c1; letter-spacing: .4px; font-family: var(--num); pointer-events: none; }
@@ -3301,7 +3302,7 @@ var DEFAULT_REASONS = [
   { t: '上课走神', d: -1 }, { t: '没带学具', d: -1 }, { t: '讲话影响课堂', d: -1 }, { t: '作业未交', d: -1 }
 ];
 var PERIOD_PRESETS = {
-  '小学': [['早读', '07:50', '08:10'], ['第1节', '08:20', '09:00'], ['第2节', '09:10', '09:50'], ['第3节', '10:20', '11:00'], ['第4节', '11:10', '11:50'], ['第5节', '14:10', '14:50'], ['第6节', '15:00', '15:40'], ['课后服务', '16:00', '17:30']],
+  '小学': [['早读', '08:00', '08:20'], ['第1节', '08:20', '09:00'], ['第2节', '09:15', '09:55'], ['第3节', '10:25', '11:00'], ['第4节', '11:15', '11:45'], ['第5节', '14:10', '14:50'], ['第6节', '15:00', '15:40'], ['课后服务', '16:00', '17:00']],
   '初中': [['早读', '07:20', '07:50'], ['第1节', '08:00', '08:45'], ['第2节', '08:55', '09:40'], ['第3节', '10:05', '10:50'], ['第4节', '11:00', '11:45'], ['第5节', '14:00', '14:45'], ['第6节', '14:55', '15:40'], ['第7节', '15:55', '16:40'], ['课后服务', '16:50', '18:00']],
   '高中': [['早读', '07:00', '07:40'], ['第1节', '07:50', '08:35'], ['第2节', '08:45', '09:30'], ['第3节', '09:55', '10:40'], ['第4节', '10:50', '11:35'], ['第5节', '14:00', '14:45'], ['第6节', '14:55', '15:40'], ['第7节', '15:55', '16:40'], ['第8节', '16:50', '17:35'], ['晚自习1', '19:00', '19:45'], ['晚自习2', '19:55', '20:40']]
 };
@@ -3908,7 +3909,7 @@ function clsRankIn(ex, cid) {
    考试只有一份：exam.parts 是我教的科目（各班都录），exam.subs / exam.ss 是只在班主任班录的其他科目
    ========================================================= */
 var SUBJECT_PRESETS = {
-  '小学': [['语文', 100], ['数学', 100], ['英语', 100], ['科学', 100], ['道法', 100]],
+  '小学': [['语文', 100], ['数学', 100], ['英语', 100]],
   '初中': [['语文', 120], ['数学', 120], ['英语', 120], ['物理', 100], ['化学', 100], ['道法', 100], ['历史', 100], ['地理', 100], ['生物', 100]],
   '高中': [['语文', 150], ['数学', 150], ['英语', 150], ['物理', 100], ['化学', 100], ['生物', 100], ['政治', 100], ['历史', 100], ['地理', 100]]
 };
@@ -7479,7 +7480,8 @@ var UI = {
       '</aside>' +
       '<main class="main" id="main"></main>' +
       '<aside class="rail" id="rail"></aside>' +
-      '<button class="btn btn-light btn-sm fs-global" data-act="fullscreen" id="fsBtn"></button>';
+      '<button class="btn btn-light btn-sm fs-global" data-act="fullscreen" id="fsBtn"></button>' +
+      '<button class="btn btn-dark btn-sm fs-global-2" data-act="backup" title="导出数据">' + ICON.down + '</button>';
     $('#app').innerHTML = h;
     updateFsBtn();
     UI.renderRecent();
@@ -7697,7 +7699,7 @@ function isFull() { return !!(document.fullscreenElement || document.webkitFulls
 function updateFsBtn() {
   var b = $('#fsBtn'); if (!b) return;
   var on = isFull();
-  b.innerHTML = on ? ICON.unfull + '退出全屏' : ICON.fit + '全屏';
+  b.innerHTML = on ? ICON.unfull + '窗口' : ICON.fit + '全屏';
   b.title = on ? '退出全屏（Esc）' : '全屏显示整个工作台（适合投屏上课）';
 }
 UI.act['fullscreen'] = function () {
@@ -9323,7 +9325,7 @@ UI.act['demo-clear'] = function () {
     body: '<p style="margin:0 0 14px;color:var(--ink2);line-height:1.7">会清空示例的班级、课表、成绩和作业记录，保留你的形象和 AI 设置。</p>' +
       '<div class="field"><label>我教的班级<span class="req">*</span></label><input class="inp" id="dcNames" placeholder="多个班用顿号或逗号隔开，如：初二（3）班、初二（5）班"></div>' +
       '<div class="row2"><div class="field"><label>任教学科</label><input class="inp" id="dcSub" value="' + esc(S.settings.teacher.subject || '') + '"></div>' +
-      '<div class="field"><label>学段</label><select class="sel" id="dcStage"><option>小学</option><option selected>初中</option><option>高中</option></select></div></div>' +
+      '<div class="field"><label>学段</label><select class="sel" id="dcStage"><option selected>小学</option><option selected>初中</option><option>高中</option></select></div></div>' +
       '<label class="chk" style="margin:-4px 0 14px"><input type="checkbox" id="dcHr" checked> 我是第一个班的班主任（以后可以在课堂页点「班主任」改）</label>' +
       '<div class="row2"><div class="field"><label>学校</label><input class="inp" id="dcSchool" placeholder="选填"></div><div class="field"><label>课桌</label><div class="seg light" id="dcPer">' + DESK_PER.slice(0, 2).map(function (d, i) { return '<button type="button" class="' + (i === 1 ? 'on' : '') + '" data-act="dc-per" data-v="' + d[0] + '">' + d[1] + '</button>'; }).join('') + '</div><div class="hint">以后每个班还可以单独改</div></div></div>',
     foot: '<button class="btn btn-light" data-act="modal-close">取消</button><button class="btn btn-dark" data-act="demo-clear-ok">清空并开始</button>'
@@ -26117,7 +26119,7 @@ function renderSetBody() {
       '<div class="row2" style="margin-top:18px"><div class="field"><label>称呼</label>' + sInp('teacher.name', t.name, '如：李老师') + '</div><div class="field"><label>任教学科</label>' + sInp('teacher.subject', t.subject, '如：数学') + '<div class="hint">AI 写教案、试卷分析都会按这个学科来写</div></div></div></div>';
     h += '<div class="panel set-sec"><div class="panel-title" style="margin-bottom:14px">学校与学期</div>' +
       '<div class="row3"><div class="field"><label>学校</label>' + sInp('school', st.school, '选填') + '</div><div class="field"><label>学段</label><select class="sel" data-chg="set-stage">' + ['小学', '初中', '高中'].map(function (x) { return '<option' + (st.stage === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
-      '<div class="field"><label>年级</label>' + sInp('grade', st.grade, '如：初二') + '</div></div>' +
+      '<div class="field"><label>年级</label>' + sInp('grade', st.grade, '如：202X级') + '</div></div>' +
       '<div class="row3"><div class="field"><label>学期</label>' + sInp('term', st.term, '如：2026—2027 学年 第一学期') + '</div><div class="field"><label>开学日期</label>' + sInp('termStart', st.termStart, '', 'date') + '<div class="hint">用来算第几周、已上了多少节课</div></div><div class="field"><label>学期结束</label>' + sInp('termEnd', st.termEnd, '', 'date') + '<div class="hint">导出日历时，每周的课排到这一天</div></div></div>' +
       '<div class="row2"><div class="field"><label>倒计时名称</label>' + sInp('countdown.label', st.countdown.label, '如：期末考试 / 中考') + '</div><div class="field"><label>倒计时日期</label>' + sInp('countdown.date', st.countdown.date, '', 'date') + '<div class="hint">不在上课时间，教室智慧屏显示这个倒计时</div></div></div></div>';
   } else if (SetP.sec === 'classes') {
@@ -26429,18 +26431,17 @@ UI.act['mm-test'] = function (el) {
 /* =========================================================
    启动 · 首次欢迎页（选择形象、填学科和班级）→ 进入工作台
    ========================================================= */
-var Welcome = { g: 'F', mode: 'demo', per: 2 };
+var Welcome = { g: 'F', mode: 'blank', per: 2 };
 function showWelcome() {
   var el = document.createElement('div'); el.className = 'welcome'; el.id = 'welcome';
   el.innerHTML = '<div class="welcome-in">' +
     '<div style="display:flex;justify-content:center;margin-bottom:18px">' + brandMark().replace('class="brand-mark"', 'class="brand-mark" style="width:48px;height:48px"') + '</div>' +
     '<h1>你好，我是你的教师班主任工作台</h1><p class="lead">先选一个你的形象，它会站在每个班的讲台上</p>' +
     '<div class="w-avatars">' + ['F', 'M'].map(function (g) { return '<button class="' + (Welcome.g === g ? 'on' : '') + '" data-act="w-g" data-g="' + g + '"><span class="circle">' + ART.teacherAvatar({ gender: g }, 96, false) + '</span>' + (g === 'F' ? '女老师' : '男老师') + '</button>'; }).join('') + '</div>' +
-    '<div class="w-form"><div class="field"><label>怎么称呼你</label><input class="inp" id="wName" placeholder="如：李老师" value="' + (Welcome.g === 'F' ? '李老师' : '王老师') + '"></div><div class="field"><label>任教学科</label><input class="inp" id="wSub" placeholder="如：数学" value="数学"></div></div>' +
-    '<div class="w-mode"><button class="' + (Welcome.mode === 'demo' ? 'on' : '') + '" data-act="w-mode" data-m="demo"><b>先看看示例数据</b>3 个班，其中 3 班是班主任班：课表、全科成绩、考勤和值日表，随时可以清空</button><button class="' + (Welcome.mode === 'blank' ? 'on' : '') + '" data-act="w-mode" data-m="blank"><b>直接用我的班级</b>填上任教的班，再导入学生、排课表</button></div>' +
-    '<div id="wBlank" class="' + (Welcome.mode === 'blank' ? '' : 'hide') + '" style="max-width:440px;margin:-12px auto 22px;text-align:left"><div class="field"><label>我教的班级</label><input class="inp" id="wClass" placeholder="多个班用顿号隔开，如：初二（3）班、初二（5）班"><label class="chk" style="margin-top:8px"><input type="checkbox" id="wHr" checked> 第一个班是我当班主任的班</label></div><div class="row2"><div class="field"><label>学段</label><select class="sel" id="wStage"><option>小学</option><option selected>初中</option><option>高中</option></select></div><div class="field"><label>课桌</label><div class="seg light" id="wPer">' + DESK_PER.map(function (d) { return '<button type="button" class="' + (Welcome.per === d[0] ? 'on' : '') + '" data-act="w-per" data-v="' + d[0] + '">' + d[1] + '</button>'; }).join('') + '</div></div></div></div>' +
-    '<button class="btn btn-dark w-go" data-act="w-go">开启工作台</button>' +
-    '<div class="w-restore">升级了新版本、换了电脑？<label>' + ICON.up + '从备份恢复<input type="file" accept=".json" hidden data-chg="restore"></label>，选之前导出的备份文件，数据就都回来了</div>' +
+    '<div class="w-form"><div class="field"><label><b>怎么称呼你</b></label><input class="inp" id="wName" placeholder="如：李老师" value="' + (Welcome.g === 'F' ? '李老师' : '王老师') + '"></div><div class="field"><label><b>任教学科</b></label><input class="inp" id="wSub" placeholder="如：语文" value="语文"></div></div>' +
+    '<div class="w-mode"><button class="' + (Welcome.mode === 'blank' ? 'on' : '') + '" data-act="w-mode" data-m="blank" style="width:72%;"><b>开始设置我的班级</b>填上任教的班，再导入学生、排课表。<br>【重要提示】数据保存在你当前使用的这个浏览器里。换电脑、换浏览器、清理浏览器数据之前，请先到「设置 → 数据与备份」点「导出备份」，到新电脑上再用「从备份恢复」导入。建议每周备份一次。</button></div>' +
+    '<div id="wBlank" class="' + (Welcome.mode === 'blank' ? '' : 'hide') + '" style="max-width:440px;margin:-12px auto 22px;text-align:left"><div class="field"><label><b>我教的班级</b></label><input class="inp" id="wClass" placeholder="多个班用顿号隔开，如：初二（3）班、初二（5）班"><label class="chk" style="margin-top:8px"><input type="checkbox" id="wHr" checked> 第一个班是我当班主任的班</label></div><div class="row2"><div class="field"><label>学段</label><select class="sel" id="wStage"><option selected>小学</option><option>初中</option><option>高中</option></select></div><div class="field"><label>课桌</label><div class="seg light" id="wPer">' + DESK_PER.map(function (d) { return '<button type="button" class="' + (Welcome.per === d[0] ? 'on' : '') + '" data-act="w-per" data-v="' + d[0] + '">' + d[1] + '</button>'; }).join('') + '</div></div></div></div>' +
+    '<button class="btn btn-dark w-go" data-act="w-go">开启工作台</button>' + '<label class="btn btn-light w-go" style="cursor:pointer;margin-left:10px;" title="升级了新版本、换了电脑？选之前导出的备份文件，数据就都回来了">从备份恢复<input type="file" accept=".json" hidden data-chg="restore"></label>' +
     '<div class="muted" style="font-size:12px;margin-top:16px">' + ICON.lock.replace('width="14" height="14"', 'width="12" height="12" style="display:inline;vertical-align:-1px"') + ' 所有数据只保存在这台电脑的浏览器里</div><div class="sign" style="padding-top:28px">Developed by @赛博老爸</div></div>';
   document.body.appendChild(el);
 }
@@ -26454,6 +26455,7 @@ UI.act['w-mode'] = function (el) {
   Welcome.mode = el.getAttribute('data-m');
   $$('.w-mode button').forEach(function (b) { b.classList.toggle('on', b === el); });
   $('#wBlank').classList.toggle('hide', Welcome.mode !== 'blank');
+  document.getElementById('wClass').focus();
 };
 UI.act['w-go'] = function () {
   var name = $('#wName').value.trim() || '老师', sub = $('#wSub').value.trim();
